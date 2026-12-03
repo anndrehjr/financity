@@ -54,6 +54,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
       {!t.complete && <p className="no-print rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">Atividade incompleta: {t.answered} de {t.total} questões respondidas. Questão sem resposta conta zero na nota.</p>}
 
       <article className="folha">
+        {/* na impressão: moldura em todas as páginas; o cabeçalho e o rodapé vazios da tabela guardam o respiro em cada quebra */}
+        <div className="moldura" aria-hidden="true" />
+        <table className="paginas" role="presentation"><thead aria-hidden="true"><tr><td><div className="respiro" /></td></tr></thead><tfoot aria-hidden="true"><tr><td><div className="respiro" /></td></tr></tfoot><tbody><tr><td>
         <header>
           <div className="topo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -137,8 +140,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </section>
         ))}
-
-        <div className="assinaturas"><span>Professor(a)</span><span>Responsável</span></div>
+        </td></tr></tbody></table>
       </article>
     </div>
   );
