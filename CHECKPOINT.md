@@ -102,3 +102,4 @@ Sem senhas, PINs ou chaves neste arquivo.
 - PR #45: removidas as linhas de assinatura. PR #46 (`522d1cd`): margem preta em volta de cada página, no padrão do documento da escola; questões sem quadro individual. Só site (Vercel); API e banco não mudaram.
 - PDF A4 conferido com dados fictícios (7º ano completo: 5 páginas, sem página em branco).
 - **Falta:** conferir o relatório logado no endereço real e imprimir um PDF.
+- Letras do relatório completo em preto puro (#000000), na tela e no PDF (conferido no PDF: só essa cor de texto; brasões são imagens e não mudaram).
