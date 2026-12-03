@@ -97,3 +97,8 @@ Sem senhas, PINs ou chaves neste arquivo.
 - Conferido na produção (só totais): relatório calculado sem erro para os 56 alunos, sempre 32 questões em 4 × 8; contagens de alunos, tentativas e respostas iguais às de antes. Respostas sem detalhe só em dados de demonstração antigos.
 - Pelo endereço real, sem login: home 200, rota nova da API 401, página nova 307. **Falta:** o professor abrir o relatório logado e imprimir um PDF.
 - Reverter código: `git revert -m 1 f76a24e` + push e repetir o envio/reconstrução da API.
+
+## Atualização 2026-12-03: ajustes visuais do relatório completo PUBLICADOS — ESTADO ATUAL
+- PR #45: removidas as linhas de assinatura. PR #46 (`522d1cd`): margem preta em volta de cada página, no padrão do documento da escola; questões sem quadro individual. Só site (Vercel); API e banco não mudaram.
+- PDF A4 conferido com dados fictícios (7º ano completo: 5 páginas, sem página em branco).
+- **Falta:** conferir o relatório logado no endereço real e imprimir um PDF.
