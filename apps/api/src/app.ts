@@ -14,6 +14,7 @@ import { removeDemo, seedDemo } from "./lib/demo.js";
 import { csvResponse, toId } from "./lib/http.js";
 import { listPresence, presencePing, studentPresence } from "./lib/presence.js";
 import { generalRanking } from "./lib/ranking.js";
+import { fullStudentReport } from "./lib/full-report.js";
 
 export const app = new Hono<Env>();
 
@@ -275,6 +276,11 @@ app.patch("/api/admin/students/:id", async (c) => {
 app.get("/api/admin/students/:id/report", async (c) => {
   const t = await requireRole(c, "teacher");
   return c.json(await studentReport(t.id, pid(c, "id"), toId(c.req.query("assessment")) || null));
+});
+/** Relatório individual completo: todos os temas da série numa folha de avaliação. */
+app.get("/api/admin/students/:id/full-report", async (c) => {
+  const t = await requireRole(c, "teacher");
+  return c.json(await fullStudentReport(t.id, pid(c, "id")));
 });
 
 // ───────── segurança e antitrapaça (professor) ─────────
