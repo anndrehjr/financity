@@ -1,0 +1,56 @@
+/* Folha de avaliação: sempre "papel branco", também no modo escuro do painel, para a tela ser igual ao PDF. */
+.folha { max-width: 210mm; margin: 0 auto; background: #fff; color: #111827; padding: 14mm 12mm; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.45; }
+.admin-root .folha :is(h1, h2, h3, p, li, dt, dd, b, span, div) { color: inherit; }
+.folha, .folha * { border-color: #475569; }
+.admin-root[data-theme] .folha, .admin-root[data-theme] .folha * { border-color: #475569; }
+
+.folha .topo { display: grid; grid-template-columns: 92px minmax(0, 1fr) 92px; gap: 12px; align-items: center; }
+.folha .topo img { width: 92px; height: 92px; object-fit: contain; }
+.folha .escola { border: 1px solid; text-align: center; padding: 6px 8px; line-height: 1.3; overflow-wrap: anywhere; }
+.folha .escola strong { display: block; font-size: 15px; text-transform: uppercase; }
+
+.folha .campos { margin-top: 12px; display: grid; gap: 6px; font-size: 14px; }
+.folha .linha { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: flex-end; justify-content: space-between; }
+.folha .preenchido { border-bottom: 1px solid; padding: 0 6px; }
+.folha .estica { flex: 1 1 240px; display: flex; gap: 6px; align-items: flex-end; }
+.folha .estica .preenchido { flex: 1; }
+.folha .vazio { display: inline-block; min-width: 60px; }
+.folha .nota { font-size: 18px; font-weight: 800; min-width: 70px; display: inline-block; text-align: center; }
+
+.folha h2 { font-size: 14px; font-weight: 800; text-transform: uppercase; border-bottom: 2px solid; padding-bottom: 3px; margin: 18px 0 8px; break-after: avoid; }
+.folha h3 { font-size: 13px; font-weight: 800; margin: 0; }
+.folha ul { margin: 2px 0 0 18px; list-style: disc; }
+.folha ol { margin: 2px 0 0 18px; list-style: decimal; }
+.folha .resumo { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; border: 1px solid; padding: 8px 10px; }
+.folha .miudo { font-size: 11px; margin-top: 4px; }
+
+.folha .quadrantes { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.folha .quadrante { border: 1px solid; padding: 8px 10px; break-inside: avoid; }
+.folha .quadrante p { margin-top: 4px; }
+.folha .mapa { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: 6px 0 0; padding: 0; list-style: none; text-align: center; font-size: 10px; font-weight: 700; }
+.folha .mapa li { border: 1px solid; padding: 2px 0; }
+
+.folha .questao { border-top: 1px solid; padding: 7px 0; break-inside: avoid; }
+.folha .questao .cab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.folha .selo { flex: none; border: 1px solid; padding: 0 7px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.folha [data-r="acerto"] { background: #dcfce7; }
+.folha [data-r="parcial"] { background: #fef3c7; }
+.folha [data-r="erro"] { background: #fee2e2; }
+.folha [data-r="sem_resposta"] { background: #f1f5f9; border-style: dashed; }
+
+.folha .assinaturas { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 34px; break-inside: avoid; }
+.folha .assinaturas span { flex: 1 1 200px; border-top: 1px solid; text-align: center; padding-top: 3px; }
+
+@media screen and (min-width: 640px) { .folha .quadrantes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (max-width: 520px) {
+  .folha { padding: 14px 10px; }
+  .folha .topo { grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 6px; }
+  .folha .topo img { width: 56px; height: 56px; }
+  .folha .escola { font-size: 11px; }
+  .folha .escola strong { font-size: 12px; }
+}
+@media print {
+  .folha { max-width: none; border: 0; padding: 0; font-size: 11.5px; }
+  .folha, .folha * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .folha .quadrantes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

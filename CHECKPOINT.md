@@ -80,3 +80,12 @@ Sem senhas, PINs ou chaves neste arquivo.
 - Documentação: `docs/ANTITRAPACA.md` (inclui limitações dos navegadores e opções nativas futuras).
 - Testes: API 121/121 (34 novos em `integridade.test.ts`); web 62/62; E2E em Chrome real 44/44 (`tools/antitrapaca-e2e/`). Build de produção do site OK.
 - **Não feito / aguarda você:** merge e publicação (nada foi enviado ao GitHub, nem à VPS/Vercel); a migração 007 será aplicada quando a API subir (faça backup antes); decidir regras iniciais (marca d'água, suspensão, bloqueio, desconto) e comunicar a política a alunos e responsáveis.
+
+## Atualização 2026-12-02: relatório individual completo (branch `feat/relatorio-completo`)
+- Tela `/admin/alunos/[id]/completo` (botão "Relatório completo" na ficha do aluno) e rota só do professor `GET /api/admin/students/:id/full-report` (`apps/api/src/lib/full-report.ts`). Sem migração.
+- Reúne os 4 temas disponíveis da série (32 questões), resposta do aluno, acerto/parcial/erro/sem resposta, síntese por quadrante (um por tema), conteúdo e habilidades tirados do banco. Mapas arquivados não entram.
+- Nota de 0 a 10 = percentual dos pontos / 10 (92% = 9,2); sem resposta vale zero; sem nenhuma resposta não há nota.
+- Cabeçalho (escola, professor, logotipos) vem da tabela `settings` (`school_name`, `teacher_name`, `report_school_lines`, `report_logo_left`, `report_logo_right`), **não do código**, porque o repositório é público.
+- Testes: API 128/128 (com `PGOPTIONS="-c timezone=UTC"`), site 62/62, build ok; PDF A4, modo escuro e largura de celular conferidos com dados fictícios.
+- Atenção: `integridade.test.ts` (teste antigo "filtros: ... data") trava no fim da noite se o PostgreSQL local não estiver em UTC; rode com a variável acima.
+- Pendência conhecida (não alterada): a ficha por mapa ainda escreve os pontos como "/5".

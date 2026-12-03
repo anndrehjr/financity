@@ -25,7 +25,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const status = !a ? "Não iniciou" : a.status === "completed" ? "Concluída" : "Em andamento";
   return (
     <div className="space-y-4">
-      <div className="no-print flex gap-2"><Link href="/admin/alunos" className="btn btn-ghost btn-sm">← Alunos</Link><button className="btn btn-primary btn-sm" onClick={() => window.print()}>Exportar PDF</button></div>
+      <div className="no-print flex flex-wrap gap-2"><Link href="/admin/alunos" className="btn btn-ghost btn-sm">← Alunos</Link><button className="btn btn-ghost btn-sm" onClick={() => window.print()}>Exportar PDF deste mapa</button><Link href={`/admin/alunos/${id}/completo`} className="btn btn-primary btn-sm">Relatório completo (todos os mapas)</Link></div>
       <article className="card space-y-4">
         <header className="border-b pb-3">
           <p className="text-sm font-bold text-slate-600">{data.school || "Escola (configure em Configurações)"} • Prof. {data.teacher || "—"} • {new Date().toLocaleDateString("pt-BR")}</p>
