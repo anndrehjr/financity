@@ -5,7 +5,6 @@ import { getSetting, one, q } from "./db.js";
 import { HttpError } from "./auth.js";
 import { dominio, type Kind } from "./grading.js";
 import { assertTeacherStudent } from "./scope.js";
-import { activeGrades } from "./teacher-grades.js";
 
 export type Resultado = "acerto" | "parcial" | "erro" | "sem_resposta";
 
@@ -73,7 +72,6 @@ export async function fullStudentReport(teacherId: number, studentId: number) {
   const respostas = tentativas.length ? await q<Resposta>(
     "SELECT attempt_id,question_id,option_id,points,response FROM answers WHERE attempt_id = ANY($1::int[])", [tentativas.map((a) => a.id)]) : [];
   const textoDe = new Map(opcoes.map((o) => [o.id, o.text]));
-  const lancadas = await activeGrades(studentId);
 
   let numero = 0;
   const quadrantes = temas.map((t, i) => {
@@ -97,7 +95,6 @@ export async function fullStudentReport(teacherId: number, studentId: number) {
       number: i + 1, title: t.title, subtitle: t.subtitle, topics: t.topics,
       status: tentativa ? (tentativa.status === "completed" ? "completed" : "in_progress") : "not_started",
       completedAt: tentativa?.completed_at ?? null,
-      teacherGrade: ((g) => (g ? { pct: g.pct, note: g.note, date: g.created_at } : null))(lancadas.find((g) => g.assessment_id === t.assessment_id)),
       total: itens.length, answered, correct: contar("acerto"), partial: contar("parcial"), wrong: contar("erro"), blank: contar("sem_resposta"),
       points, max, deducted: Math.max(0, somado - points), pct: answered ? pct : null, level: answered ? dominio(pct).label : null,
       strengths: unicos(itens.filter((x) => x.points !== null && x.points / x.max >= 0.8).map((x) => x.strength)),
@@ -108,9 +105,6 @@ export async function fullStudentReport(teacherId: number, studentId: number) {
 
   const soma = (k: "total" | "answered" | "correct" | "partial" | "wrong" | "blank" | "points" | "max" | "deducted") => quadrantes.reduce((a, x) => a + x[k], 0);
   const points = soma("points"), max = soma("max"), answered = soma("answered"), total = soma("total");
-  // nota final quando há lançamento do professor: nos temas lançados vale o percentual dele; nos demais, os pontos do aluno
-  const comLancamento = quadrantes.some((x) => x.teacherGrade);
-  const efetivos = quadrantes.reduce((a, x) => a + (x.teacherGrade ? (x.teacherGrade.pct * x.max) / 100 : x.points), 0);
   return {
     header: {
       schoolName: await getSetting("school_name", ""),
@@ -125,8 +119,7 @@ export async function fullStudentReport(teacherId: number, studentId: number) {
     totals: {
       total, answered, correct: soma("correct"), partial: soma("partial"), wrong: soma("wrong"), blank: soma("blank"), points, max, deducted: soma("deducted"),
       pct: answered ? Math.round((points * 100) / max) : null,
-      grade: comLancamento ? notaDecimal(efetivos, max) : answered ? notaDecimal(points, max) : null,
-      teacher: comLancamento,
+      grade: answered ? notaDecimal(points, max) : null,
       complete: answered === total && quadrantes.every((x) => x.status === "completed"),
     },
     quadrants: quadrantes,

@@ -104,5 +104,5 @@ Sem senhas, PINs ou chaves neste arquivo.
 - **Falta:** conferir o relatório logado no endereço real e imprimir um PDF.
 - Letras do relatório completo em preto puro (#000000), na tela e no PDF (conferido no PDF: só essa cor de texto; brasões são imagens e não mudaram).
 
-## 2026-12-03 — nota lançada pelo professor (branch feat/nota-do-professor, NÃO publicado)
-Nota percentual nos temas não concluídos, identificada no ranking e no relatório; não cria tentativas nem respostas. Migração 008 (aditiva). Testes da API 131/131 e conferência visual local. Falta: autorização, PR, backup, publicação e lançamento.
+## 2026-12-03 — nota lançada pelo professor REMOVIDA a pedido do André
+Lançamentos desfeitos e código revertido. A tabela teacher_grades (migração 008) continua no banco, sem uso; o arquivo da migração foi mantido.
