@@ -89,3 +89,11 @@ Sem senhas, PINs ou chaves neste arquivo.
 - Testes: API 128/128 (com `PGOPTIONS="-c timezone=UTC"`), site 62/62, build ok; PDF A4, modo escuro e largura de celular conferidos com dados fictícios.
 - Atenção: `integridade.test.ts` (teste antigo "filtros: ... data") trava no fim da noite se o PostgreSQL local não estiver em UTC; rode com a variável acima.
 - Pendência conhecida (não alterada): a ficha por mapa ainda escreve os pontos como "/5".
+
+## Atualização 2026-12-02 (noite): relatório completo PUBLICADO — ESTADO ATUAL
+- PR #43 na `main` (`f76a24e`); site publicado pela Vercel; API reconstruída na VPS (healthy). Sem migração (banco na 007).
+- Backup antes: `financity-20261203-024424Z.dump` (restauração testada). Imagem anterior da API marcada como `financity-api:antes-relatorio`.
+- Cabeçalho gravado em `settings` (5 chaves novas; a tabela estava vazia). Reverter: apagar essas 5 chaves.
+- Conferido na produção (só totais): relatório calculado sem erro para os 56 alunos, sempre 32 questões em 4 × 8; contagens de alunos, tentativas e respostas iguais às de antes. Respostas sem detalhe só em dados de demonstração antigos.
+- Pelo endereço real, sem login: home 200, rota nova da API 401, página nova 307. **Falta:** o professor abrir o relatório logado e imprimir um PDF.
+- Reverter código: `git revert -m 1 f76a24e` + push e repetir o envio/reconstrução da API.
