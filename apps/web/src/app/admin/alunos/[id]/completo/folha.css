@@ -1,6 +1,7 @@
 /* Folha de avaliação: sempre "papel branco", também no modo escuro do painel, para a tela ser igual ao PDF. */
-.folha { position: relative; max-width: 210mm; margin: 0 auto; background: #fff; color: #111827; padding: 14mm; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.45; }
-.admin-root .folha :is(h1, h2, h3, p, li, dt, dd, b, span, div) { color: inherit; }
+.folha { position: relative; max-width: 210mm; margin: 0 auto; background: #fff; color: #000000; padding: 14mm; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.45; }
+/* toda letra do relatório é preto puro, na tela (inclusive no modo escuro) e no papel; o resultado se lê pela palavra ou letra, não pela cor */
+.folha, .folha *, .folha *::marker, .admin-root.admin-root[data-theme] .folha, .admin-root.admin-root[data-theme] .folha * { color: #000000 !important; -webkit-text-fill-color: #000000; opacity: 1; text-shadow: none; }
 .folha * { border-color: #000; }
 .admin-root[data-theme] .folha * { border-color: #000; }
 /* margem do documento: um único contorno preto em volta da folha inteira (na impressão, em todas as páginas) */
