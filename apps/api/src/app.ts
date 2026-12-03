@@ -15,7 +15,6 @@ import { csvResponse, toId } from "./lib/http.js";
 import { listPresence, presencePing, studentPresence } from "./lib/presence.js";
 import { generalRanking } from "./lib/ranking.js";
 import { fullStudentReport } from "./lib/full-report.js";
-import { gradeOverview, removeTeacherGrade, setTeacherGrade } from "./lib/teacher-grades.js";
 
 export const app = new Hono<Env>();
 
@@ -278,14 +277,6 @@ app.get("/api/admin/students/:id/report", async (c) => {
   const t = await requireRole(c, "teacher");
   return c.json(await studentReport(t.id, pid(c, "id"), toId(c.req.query("assessment")) || null));
 });
-/** Nota lançada pelo professor nos temas não concluídos (não cria respostas do aluno). */
-app.get("/api/admin/students/:id/teacher-grade", async (c) => { const t = await requireRole(c, "teacher"); return c.json(await gradeOverview(t.id, pid(c, "id"))); });
-app.post("/api/admin/students/:id/teacher-grade", async (c) => {
-  const t = await requireRole(c, "teacher");
-  const b = await json(c, z.object({ pct: z.number().int().min(0).max(100), note: z.string().trim().max(200).default("") }));
-  return c.json(await setTeacherGrade(t.id, pid(c, "id"), b.pct, b.note));
-});
-app.delete("/api/admin/students/:id/teacher-grade", async (c) => { const t = await requireRole(c, "teacher"); return c.json(await removeTeacherGrade(t.id, pid(c, "id"))); });
 /** Relatório individual completo: todos os temas da série numa folha de avaliação. */
 app.get("/api/admin/students/:id/full-report", async (c) => {
   const t = await requireRole(c, "teacher");

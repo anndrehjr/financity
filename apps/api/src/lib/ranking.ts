@@ -4,7 +4,7 @@ import { q } from "./db.js";
 import { dominio } from "./grading.js";
 import { W, ownedStudents } from "./scope.js";
 
-export type ThemeCell = { sort: number; status: "completed" | "in_progress" | null; points: number | null; teacherPct: number | null };
+export type ThemeCell = { sort: number; status: "completed" | "in_progress" | null; points: number | null };
 export type RankRow = {
   position: number | null;               // null = ainda não concluiu nenhum tema (fora do ranking)
   id: number; name: string; className: string | null; serie: number; demo: boolean; active: boolean;
@@ -14,10 +14,9 @@ export type RankRow = {
   maxPoints: number;                     // máximo possível nos temas concluídos
   pct: number | null;                    // aproveitamento (%) sobre os temas concluídos
   classification: { key: string; label: string } | null;
-  teacherPct: number | null;             // média das notas lançadas pelo professor; não entra em pontos nem em posição
 };
 
-type Raw = { sid: number; name: string; cname: string | null; serie: number; demo: number; active: number; sort: number; title: string; mx: number; status: string | null; points: number | null; teacher_pct: number | null };
+type Raw = { sid: number; name: string; cname: string | null; serie: number; demo: number; active: number; sort: number; title: string; mx: number; status: string | null; points: number | null };
 
 export async function generalRanking(teacherId: number, o: { classId: number | null; serie: number | null; scope: "real" | "demo" | "all" }) {
   const w = new W();
@@ -30,8 +29,7 @@ export async function generalRanking(teacherId: number, o: { classId: number | n
   const rows = await q<Raw>(
     `SELECT s.id sid, s.full_name name, c.name cname, s.serie, s.is_demo demo, s.active, asm.sort, m.title,
             (SELECT COALESCE(SUM(max_points),0)::int FROM questions WHERE map_id=asm.map_id) mx,
-            att.status, att.total_points points,
-            (SELECT g.pct FROM teacher_grades g WHERE g.student_id=s.id AND g.assessment_id=asm.id AND g.revoked_at IS NULL) teacher_pct
+            att.status, att.total_points points
        FROM students s
        LEFT JOIN classes c ON c.id=s.class_id
        JOIN assessments asm ON asm.grade=s.serie AND asm.status='available'
@@ -56,12 +54,11 @@ export async function generalRanking(teacherId: number, o: { classId: number | n
     let a = alunos.get(r.sid);
     if (!a) {
       a = { position: null, id: r.sid, name: r.name, className: r.cname, serie: r.serie, demo: !!r.demo, active: !!r.active,
-            themes: temas.map((t) => ({ sort: t.sort, status: null, points: null, teacherPct: null })), concluded: 0, points: 0, maxPoints: 0, pct: null, classification: null, teacherPct: null };
+            themes: temas.map((t) => ({ sort: t.sort, status: null, points: null })), concluded: 0, points: 0, maxPoints: 0, pct: null, classification: null };
       alunos.set(r.sid, a);
     }
-    const cell = a.themes.find((t) => t.sort === r.sort);
-    if (cell && r.status !== "completed") cell.teacherPct = r.teacher_pct;
     if (!r.status) continue;
+    const cell = a.themes.find((t) => t.sort === r.sort);
     if (cell) { cell.status = r.status === "completed" ? "completed" : "in_progress"; cell.points = r.points ?? 0; }
     if (r.status === "completed") { a.concluded++; a.points += r.points ?? 0; a.maxPoints += r.mx; }
   }
@@ -69,10 +66,6 @@ export async function generalRanking(teacherId: number, o: { classId: number | n
   for (const a of lista) if (a.concluded > 0 && a.maxPoints > 0) {
     a.pct = Math.round((a.points / a.maxPoints) * 100);
     a.classification = dominio(a.pct);
-  }
-  for (const a of lista) {
-    const notas = a.themes.flatMap((t) => (t.teacherPct === null ? [] : [t.teacherPct]));
-    if (notas.length) a.teacherPct = Math.round(notas.reduce((x, y) => x + y, 0) / notas.length);
   }
   const ranked = lista.filter((a) => a.concluded > 0).sort((a, b) => b.points - a.points || (b.pct ?? 0) - (a.pct ?? 0) || a.name.localeCompare(b.name, "pt-BR"));
   let lastPts = -1, lastPos = 0;
