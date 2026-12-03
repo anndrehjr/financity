@@ -8,6 +8,7 @@ type Resultado = "acerto" | "parcial" | "erro" | "sem_resposta";
 type Questao = { number: number; title: string; theme: string; scenario: string; prompt: string; kind: "choice" | "multi" | "order"; answer: string[]; points: number | null; max: number; result: Resultado };
 type Quadrante = {
   number: number; title: string; subtitle: string; status: "completed" | "in_progress" | "not_started";
+  teacherGrade: { pct: number; note: string; date: string } | null;
   total: number; answered: number; correct: number; partial: number; wrong: number; blank: number;
   points: number; max: number; deducted: number; pct: number | null; level: string | null; strengths: string[]; retake: string[]; questions: Questao[];
 };
@@ -15,7 +16,7 @@ type R = {
   header: { schoolName: string; schoolLines: string[]; logoLeft: string; logoRight: string; teacherName: string };
   student: { id: number; name: string; className: string; grade: number; demo: boolean };
   issuedAt: string; content: { title: string; topics: string[] }[]; skills: string[];
-  totals: { total: number; answered: number; correct: number; partial: number; wrong: number; blank: number; points: number; max: number; deducted: number; pct: number | null; grade: number | null; complete: boolean };
+  totals: { total: number; answered: number; correct: number; partial: number; wrong: number; blank: number; points: number; max: number; deducted: number; pct: number | null; grade: number | null; teacher: boolean; complete: boolean };
   quadrants: Quadrante[];
 };
 
@@ -51,7 +52,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         <button className="btn btn-primary btn-sm" onClick={() => window.print()}>Imprimir / salvar PDF</button>
         <span className="text-xs">Na janela de impressão, escolha “Salvar como PDF”, papel A4.</span>
       </div>
-      {!t.complete && <p className="no-print rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">Atividade incompleta: {t.answered} de {t.total} questões respondidas. Questão sem resposta conta zero na nota.</p>}
+      {!t.complete && !t.teacher && <p className="no-print rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">Atividade incompleta: {t.answered} de {t.total} questões respondidas. Questão sem resposta conta zero na nota.</p>}
 
       <article className="folha">
         {/* na impressão: moldura em todas as páginas; o cabeçalho e o rodapé vazios da tabela guardam o respiro em cada quebra */}
@@ -80,7 +81,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             </div>
             <div className="linha">
               <b>Atividade Avaliativa - Educação financeira</b>
-              <span><b>Nota{!t.complete && t.grade !== null ? " (parcial)" : ""}:</b> <span className="preenchido nota">{t.grade === null ? "—" : decimal(t.grade)}</span></span>
+              <span><b>Nota{t.teacher ? " (lançada pelo professor)" : !t.complete && t.grade !== null ? " (parcial)" : ""}:</b> <span className="preenchido nota">{t.grade === null ? "—" : decimal(t.grade)}</span></span>
             </div>
             <div><b>Conteúdo:</b> {data.content.map((c) => `${c.title} (${c.topics.join(", ")})`).join("; ")}.</div>
             <div><b>Habilidades/Competências:</b> {data.skills.length ? `${data.skills.join(". ")}.` : "Não registradas nas questões."}</div>
@@ -98,6 +99,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
           <span><b>{fmt(t.pct, "%")}</b> de aproveitamento</span>
         </div>
         <p className="miudo">Nota de 0 a 10 = aproveitamento nas {t.total} questões dividido por 10 (exemplo: 92% = 9,2). Acerto vale a pontuação total da questão; parcial, parte dela; erro e sem resposta, zero.
+          {t.teacher && " Nos quadrantes marcados com nota lançada pelo professor, vale o percentual lançado; ele não representa respostas dadas pelo estudante no sistema."}
           {t.deducted > 0 && ` O total inclui desconto de ${t.deducted} ponto(s) por ocorrência de integridade.`}</p>
 
         <section>
@@ -107,6 +109,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               <div key={q.number} className="quadrante">
                 <h3>Quadrante {q.number} — {q.title}</h3>
                 <p><b>Cenário:</b> {q.subtitle}</p>
+                {q.teacherGrade && <p><b>Nota lançada pelo professor: {q.teacherGrade.pct}%</b> em {dataBR(q.teacherGrade.date)}{q.teacherGrade.note ? `. ${q.teacherGrade.note}` : "."}</p>}
                 <p>{n(q.correct, "acerto", "acertos")} · {n(q.partial, "parcial", "parciais")} · {n(q.wrong, "erro", "erros")} · <b>{q.blank}</b> sem resposta</p>
                 <p><b>{q.points}/{q.max}</b> pontos{q.pct === null ? "" : ` (${q.pct}%)`} · {SITUACAO[q.status]}{q.level ? ` · Domínio: ${q.level}` : ""}</p>
                 <ul className="mapa" aria-label={`Resultado das questões do quadrante ${q.number}`}>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use } from "react";
 import { ErrorBox, Spinner, fmtDate, useApi } from "@/components/ui";
 import { useAsm } from "../../FilterBar";
+import NotaProfessor from "./NotaProfessor";
 
 type R = {
   assessment: { id: number; sort: number; title: string } | null;
@@ -12,7 +13,7 @@ type R = {
   answers: { number: number; title: string; theme: string; letter: string; text: string; points: number; why: string }[];
   strengths: string[]; retake: string[]; diagnosis: string; history: { action: string; detail: string; created_at: string }[];
 };
-const ACTIONS: Record<string, string> = { cadastro_alunos: "Cadastro", redefinir_pin: "PIN redefinido", redefinir_pin_lote: "PIN redefinido (lote)", gerar_pin_lote: "PIN gerado (lote)", desativar_aluno: "Conta desativada", reativar_aluno: "Conta reativada", nova_tentativa: "Nova tentativa liberada" };
+const ACTIONS: Record<string, string> = { cadastro_alunos: "Cadastro", redefinir_pin: "PIN redefinido", redefinir_pin_lote: "PIN redefinido (lote)", gerar_pin_lote: "PIN gerado (lote)", desativar_aluno: "Conta desativada", reativar_aluno: "Conta reativada", nova_tentativa: "Nova tentativa liberada", nota_professor: "Nota lançada pelo professor", nota_professor_removida: "Nota do professor desfeita" };
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -26,6 +27,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap gap-2"><Link href="/admin/alunos" className="btn btn-ghost btn-sm">← Alunos</Link><button className="btn btn-ghost btn-sm" onClick={() => window.print()}>Exportar PDF deste mapa</button><Link href={`/admin/alunos/${id}/completo`} className="btn btn-primary btn-sm">Relatório completo (todos os mapas)</Link></div>
+      <NotaProfessor id={id} onChange={reload} />
       <article className="card space-y-4">
         <header className="border-b pb-3">
           <p className="text-sm font-bold text-slate-600">{data.school || "Escola (configure em Configurações)"} • Prof. {data.teacher || "—"} • {new Date().toLocaleDateString("pt-BR")}</p>

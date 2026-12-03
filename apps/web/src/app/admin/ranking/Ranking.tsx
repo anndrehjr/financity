@@ -4,10 +4,10 @@ import { useState } from "react";
 import { ErrorBox, Spinner, useApi } from "@/components/ui";
 import FilterBar, { Scope, qs } from "../FilterBar";
 
-type Cell = { sort: number; status: "completed" | "in_progress" | null; points: number | null };
+type Cell = { sort: number; status: "completed" | "in_progress" | null; points: number | null; teacherPct?: number | null };
 type Row = {
   position: number | null; id: number; name: string; className: string | null; serie: number; demo: boolean; active: boolean;
-  themes: Cell[]; concluded: number; points: number; maxPoints: number; pct: number | null; classification: { key: string; label: string } | null;
+  themes: Cell[]; concluded: number; points: number; maxPoints: number; pct: number | null; classification: { key: string; label: string } | null; teacherPct?: number | null;
 };
 type Data = { temas: { sort: number; title: string }[]; rows: Row[] };
 
@@ -29,11 +29,11 @@ const LEGENDA = [
 const csvEsc = (v: string | number) => { const t = String(v); const s = /^[=+\-@\t\r]/.test(t) ? "'" + t : t; return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
 function baixarCsv(d: Data) {
-  const cab = ["Posição", "Aluno", "Turma", ...d.temas.map((t) => `Tema ${t.sort} — ${t.title}`), "Temas concluídos", "Pontos", "Máximo possível", "Aproveitamento (%)", "Classificação"];
+  const cab = ["Posição", "Aluno", "Turma", ...d.temas.map((t) => `Tema ${t.sort} — ${t.title}`), "Temas concluídos", "Pontos", "Máximo possível", "Aproveitamento (%)", "Classificação", "Nota lançada pelo professor (%)"];
   const linhas = d.rows.map((r) => [
     r.position ?? "", r.name, r.className ?? "",
-    ...r.themes.map((c) => (c.status === "completed" ? c.points ?? 0 : c.status === "in_progress" ? "em andamento" : "")),
-    r.concluded, r.points, r.maxPoints, r.pct ?? "", r.classification?.label ?? "Sem tema concluído",
+    ...r.themes.map((c) => (c.status === "completed" ? c.points ?? 0 : c.teacherPct != null ? `professor: ${c.teacherPct}%` : c.status === "in_progress" ? "em andamento" : "")),
+    r.concluded, r.points, r.maxPoints, r.pct ?? "", r.classification?.label ?? "Sem tema concluído", r.teacherPct ?? "",
   ]);
   const texto = "﻿" + [cab, ...linhas].map((l) => l.map(csvEsc).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob([texto], { type: "text/csv;charset=utf-8" }));
@@ -68,7 +68,7 @@ export default function Ranking() {
         <article className="card space-y-4">
           <header>
             <h2 className="font-display text-2xl font-extrabold">Ranking geral — soma de todos os temas concluídos</h2>
-            <p className="text-sm text-slate-600">Conta só tema <b>concluído</b>. Empate recebe a mesma colocação. O tempo de resposta não é critério. {scope !== "real" && <b className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">Inclui DADOS DE DEMONSTRAÇÃO (fictícios)</b>}</p>
+            <p className="text-sm text-slate-600">Conta só tema <b>concluído</b>. Empate recebe a mesma colocação. O tempo de resposta não é critério. Nota marcada como “prof.” foi lançada pelo professor e não soma pontos nem define colocação. {scope !== "real" && <b className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">Inclui DADOS DE DEMONSTRAÇÃO (fictícios)</b>}</p>
           </header>
 
           <section aria-label="Resumo das classificações" className="flex flex-wrap gap-2 text-sm font-bold">
@@ -97,13 +97,13 @@ export default function Ranking() {
                       <td className="td">{r.className ?? "—"}</td>
                       {r.themes.map((c) => (
                         <td key={c.sort} className="td">
-                          {c.status === "completed" ? <b>{c.points}</b> : c.status === "in_progress" ? <span className="text-xs font-semibold text-slate-600">em andamento ({c.points})</span> : <span className="text-slate-500">—</span>}
+                          {c.status === "completed" ? <b>{c.points}</b> : c.teacherPct != null ? <span className="text-xs font-bold">{c.teacherPct}% (prof.)</span> : c.status === "in_progress" ? <span className="text-xs font-semibold text-slate-600">em andamento ({c.points})</span> : <span className="text-slate-500">—</span>}
                         </td>
                       ))}
                       <td className="td">{r.concluded}/{data.temas.length}</td>
                       <td className="td font-bold">{r.concluded ? <>{r.points}<span className="font-normal text-slate-600"> / {r.maxPoints}</span></> : "—"}</td>
-                      <td className="td">{r.pct === null ? "—" : `${r.pct}%`}</td>
-                      <td className="td">{b && r.classification ? <span className={`rounded-xl px-2 py-1 text-xs font-extrabold ${b.cls}`}>{b.icon} {r.classification.label}</span> : <span className="text-xs text-slate-600">Sem tema concluído</span>}</td>
+                      <td className="td">{r.pct === null ? "—" : `${r.pct}%`}{r.teacherPct != null && <span className="block text-xs font-bold">professor: {r.teacherPct}%</span>}</td>
+                      <td className="td">{b && r.classification ? <span className={`rounded-xl px-2 py-1 text-xs font-extrabold ${b.cls}`}>{b.icon} {r.classification.label}</span> : <span className="text-xs text-slate-600">{r.teacherPct != null ? "Nota lançada pelo professor" : "Sem tema concluído"}</span>}</td>
                     </tr>
                   );
                 })}
