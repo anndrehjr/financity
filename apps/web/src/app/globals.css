@@ -140,3 +140,18 @@ html[data-fc-copia="1"] .fc-protegido img { -webkit-user-drag: none; user-drag: 
   .admin-root[data-theme="dark"] .recharts-tooltip-cursor { fill: rgba(148, 163, 184, .14); }
   .admin-root[data-theme="dark"] .recharts-bar-rectangle path[fill="#7c3aed"] { fill: #a78bfa; }
 }
+
+/* ───────── Painel do professor: troca suave claro ↔ escuro e ícone do botão ───────── */
+.theme-icon { opacity: 0; transform: rotate(-90deg) scale(0.5); transition: opacity 0.25s ease, transform 0.35s ease; }
+.theme-icon.is-on { opacity: 1; transform: rotate(0) scale(1); }
+@media screen {
+  /* ligada por ThemeToggle só durante ~0,4 s, logo depois da troca */
+  .admin-root.theme-anim, .admin-root.theme-anim * {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease, stroke 0.3s ease !important;
+  }
+  html:has(.admin-root.theme-anim) { transition: background-color 0.3s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon { transition: none; }
+  .admin-root.theme-anim, .admin-root.theme-anim * { transition: none !important; }
+}
