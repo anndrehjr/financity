@@ -6,6 +6,7 @@ import { ErrorBox, Spinner, fmt, useApi } from "@/components/ui";
 import FilterBar, { Scope, qs, useAsm } from "../FilterBar";
 import { AXIS, BAR_RADIUS_V, SERIES, TOOLTIP } from "../chartTheme";
 import "../reports-theme.css";
+import RelatoriosAbas from "./Abas";
 
 type R = {
   assessmentTitle: string;
@@ -33,6 +34,7 @@ export default function Page() {
   const q = qs(scope, cls, asm);
   return (
     <div className="rt space-y-5">
+      <RelatoriosAbas />
       <div className="no-print flex flex-wrap items-end justify-between gap-3">
         <div><h1 className="font-display text-3xl font-extrabold">Relatórios</h1><p className="text-slate-600">Relatório geral da turma, com dados reais registrados.</p></div>
         <FilterBar scope={scope} setScope={setScope} cls={cls} setCls={setCls} asm={asm} setAsm={setAsm} />
