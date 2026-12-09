@@ -7,6 +7,7 @@ import FilterBar, { Scope, qs, useAsm } from "../FilterBar";
 import { AXIS, BAR_RADIUS_V, SERIES, TOOLTIP } from "../chartTheme";
 import "../reports-theme.css";
 import RelatoriosAbas from "./Abas";
+import { useNomePdf } from "@/lib/useNomePdf";
 
 type R = {
   assessmentTitle: string;
@@ -32,6 +33,7 @@ export default function Page() {
   const [scope, setScope] = useState<Scope>("real"); const [cls, setCls] = useState(""); const [asm, setAsm] = useAsm();
   const { data, error, loading, reload } = useApi<R>(`/api/admin/report?${qs(scope, cls, asm)}`);
   const q = qs(scope, cls, asm);
+  useNomePdf(data ? `Financity - Relatório da turma - ${data.className}` : "");
   return (
     <div className="rt space-y-5">
       <RelatoriosAbas />

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ErrorBox, Notice, Spinner, apiFetch, useApi } from "@/components/ui";
 import FilterBar, { Scope, qs } from "../FilterBar";
+import { useNomePdf } from "@/lib/useNomePdf";
 
 type Row = { id: number; name: string; username: string; active: number; demo: number; className: string | null; status: string | null; points: number | null; pending: number };
 type Cred = { id: number; name: string; className: string; username: string; pin: string };
@@ -129,6 +130,7 @@ export default function Students() {
 
   const statusLabel = (s: string | null) => (s === "completed" ? "Concluído" : s === "in_progress" ? "Em andamento" : "Não iniciou");
 
+  useNomePdf("Financity - Acessos dos alunos");
   return (
     <>
     <div className="space-y-6 print:hidden">
