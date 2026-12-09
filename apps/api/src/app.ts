@@ -15,6 +15,7 @@ import { csvResponse, toId } from "./lib/http.js";
 import { listPresence, presencePing, studentPresence } from "./lib/presence.js";
 import { generalRanking } from "./lib/ranking.js";
 import { fullStudentReport } from "./lib/full-report.js";
+import { classModulesReport, modulesCsvRows } from "./lib/modules-report.js";
 
 export const app = new Hono<Env>();
 
@@ -157,6 +158,9 @@ app.get("/api/admin/classes", async (c) => {
 app.get("/api/admin/assessments", async (c) => { const t = await requireRole(c, "teacher"); return c.json(await assessmentsForTeacher(t.id)); });
 app.get("/api/admin/dashboard", async (c) => { const t = await requireRole(c, "teacher"); return c.json(await dashboard(filterOf(c, t.id))); });
 app.get("/api/admin/report", async (c) => { const t = await requireRole(c, "teacher"); return c.json(await classReport(filterOf(c, t.id))); });
+/** Relatório da turma nos módulos (só alunos reais). anon=1: nomes viram Aluno 1, 2, 3… já aqui no servidor. */
+const modulesOpts = (c: { req: { query(k: string): string | undefined } }) => ({ classId: toId(c.req.query("class")) || null, serie: toId(c.req.query("serie")) || null, anonymize: c.req.query("anon") === "1" });
+app.get("/api/admin/modules-report", async (c) => { const t = await requireRole(c, "teacher"); return c.json(await classModulesReport(t.id, modulesOpts(c))); });
 /** Ranking geral: soma dos temas concluídos de cada aluno + classificação. */
 app.get("/api/admin/ranking", async (c) => {
   const t = await requireRole(c, "teacher");
@@ -168,6 +172,10 @@ app.delete("/api/admin/demo", async (c) => { await requireRole(c, "teacher"); aw
 app.get("/api/admin/export", async (c) => {
   const t = await requireRole(c, "teacher");
   const f = filterOf(c, t.id);
+  if (c.req.query("type") === "modulos") {
+    const o = modulesOpts(c);
+    return csvResponse(o.anonymize ? "financity-modulos-sem-nomes.csv" : "financity-modulos.csv", await modulesCsvRows(t.id, o));
+  }
   if (c.req.query("type") === "resumo") {
     const r = await classReport(f);
     return csvResponse("financity-resumo-questoes.csv", [
