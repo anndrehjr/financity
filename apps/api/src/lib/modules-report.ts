@@ -54,6 +54,41 @@ export function aggregate(students: StudentInput[], modules: ModuleCol[]) {
   return { registered: students.length, modules: perModule, total };
 }
 
+export type AnswerRow = { cid: number | null; sort: number; number: number; theme: string; points: number; mx: number };
+
+/** Dificuldade por tema (questão) dentro de cada módulo: desempenho = pontos obtidos / pontos possíveis das respostas dadas. */
+export function themeAnalysis(rows: AnswerRow[], modules: ModuleCol[]) {
+  return modules.map((m) => {
+    const byQ = new Map<number, AnswerRow[]>();
+    for (const r of rows.filter((x) => x.sort === m.sort)) byQ.set(r.number, [...(byQ.get(r.number) ?? []), r]);
+    const themes = [...byQ.entries()].sort((a, b) => a[0] - b[0]).map(([number, rs]) => {
+      const possible = rs.reduce((t, r) => t + r.mx, 0);
+      return { number, theme: rs[0].theme, n: rs.length, index: possible > 0 ? round1((rs.reduce((t, r) => t + r.points, 0) / possible) * 100) : null,
+        excellent: rs.filter((r) => r.points === r.mx).length, inadequate: rs.filter((r) => r.points === 0).length };
+    });
+    const ranked = themes.filter((t) => t.index !== null).sort((a, b) => a.index! - b.index! || a.number - b.number);
+    const hardest = ranked[0] ?? null, easiest = ranked.length > 1 ? ranked[ranked.length - 1] : null;
+    const idx = themes.filter((t) => t.index !== null).map((t) => t.index!);
+    const overall = avg(idx) === null ? null : round1(avg(idx)!);
+    const note = !hardest ? "Ainda sem respostas neste módulo."
+      : hardest.index! >= 70 ? `Sem dificuldade relevante: o tema mais difícil (${hardest.theme}) teve ${hardest.index}% de desempenho.`
+      : `Maior dificuldade: ${hardest.theme} (${hardest.index}% de desempenho, ${hardest.inadequate} de ${hardest.n} respostas com 0 ponto).`;
+    return { sort: m.sort, overall, themes, hardest, easiest, note };
+  });
+}
+
+/** Desempenho de cada aluno: situação e % em cada módulo; total só para quem concluiu todos. Ordem alfabética. */
+export function studentRows(students: StudentInput[], cols: ModuleCol[]) {
+  const maxTotal = cols.reduce((t, m) => t + m.max, 0);
+  return [...students].sort((a, b) => byName(a.name, b.name)).map((s) => {
+    const all = cols.length > 0 && s.cells.every((c) => c.status === "completed");
+    const pts = s.cells.reduce((t, c) => t + (c.points ?? 0), 0);
+    const pct = all && maxTotal > 0 ? Math.round((pts / maxTotal) * 100) : null;
+    return { id: s.id, name: s.name, className: s.className, completedAll: all, points: all ? pts : null, pct, classification: pct === null ? null : dominio(pct),
+      modules: s.cells.map((c, i) => ({ sort: cols[i].sort, status: c.status, points: c.points, pct: c.points === null || cols[i].max <= 0 ? null : Math.round((c.points / cols[i].max) * 100) })) };
+  });
+}
+
 type Raw = { sid: number; name: string; cid: number | null; cname: string | null; sort: number; status: string | null; points: number | null };
 
 type Opts = { classId?: number | null; serie?: number | null; /** true: nomes viram Aluno 1, 2, 3… já no servidor */ anonymize?: boolean };
@@ -101,19 +136,32 @@ async function load(teacherId: number, o: Opts) {
     const alias = new Map(order.map((s, i) => [s.id, i + 1]));
     students = students.map((s) => ({ ...s, name: `Aluno ${alias.get(s.id)}`, id: alias.get(s.id)! }));
   }
-  return { serie, students, cols: modules.map(({ sort, title, max }) => ({ sort, title, max })) };
+  // respostas de tentativas válidas (concluídas e em andamento), por turma/módulo/questão — só números, sem nomes
+  const answers = await q<AnswerRow>(
+    `SELECT s.class_id cid, asm.sort, qu.number, qu.theme, an.points, qu.max_points mx
+       FROM students s JOIN classes c ON c.id=s.class_id
+       JOIN assessments asm ON asm.id = ANY($3::int[])
+       JOIN attempts att ON att.student_id=s.id AND att.assessment_id=asm.id AND att.status<>'voided'
+       JOIN answers an ON an.attempt_id=att.id JOIN questions qu ON qu.id=an.question_id
+      WHERE s.class_id IN (SELECT class_id FROM teacher_classes WHERE teacher_id=$1)
+        AND s.serie=$2 AND s.is_demo=0 AND c.is_demo=0 AND s.active=1${onlyClass ? " AND s.class_id=$4" : ""}`, onlyClass ? [...params, onlyClass] : params);
+  const subjects = await q<{ sort: number; subtitle: string }>(
+    "SELECT asm.sort, m.subtitle FROM assessments asm JOIN maps m ON m.id=asm.map_id WHERE asm.id = ANY($1::int[])", [modules.map((m) => m.aid)]);
+  return { serie, students, answers, subjects, cols: modules.map(({ sort, title, max }) => ({ sort, title, max })) };
 }
 
 export async function classModulesReport(teacherId: number, o: Opts) {
-  const { serie, students, cols } = await load(teacherId, o);
+  const { serie, students, cols, answers, subjects } = await load(teacherId, o);
+  const subj = new Map(subjects.map((x) => [x.sort, x.subtitle]));
   const classes = [...new Map(students.map((s) => [s.classId, s.className ?? "Sem turma"])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), "pt-BR"));
-  const groups = classes.map(([classId, className]) => ({ classId, className, ...aggregate(students.filter((s) => s.classId === classId), cols) }));
-  const geral = classes.length > 1 ? { classId: null, className: "Todas as turmas", ...aggregate(students, cols) } : null;
+  const build = (sts: StudentInput[], rows: AnswerRow[]) => ({ ...aggregate(sts, cols), analysis: themeAnalysis(rows, cols), studentsTable: studentRows(sts, cols) });
+  const groups = classes.map(([classId, className]) => ({ classId, className, ...build(students.filter((s) => s.classId === classId), answers.filter((a) => a.cid === classId)) }));
+  const geral = classes.length > 1 ? { classId: null, className: "Todas as turmas", ...build(students, answers) } : null;
 
   return {
     title: `RELATÓRIO DA TURMA NOS MÓDULOS — EDUCAÇÃO FINANCEIRA — ${serie}º ANO`, serie, generatedAt: new Date().toISOString(),
     school: await getSetting("school_name", ""), teacher: await getSetting("teacher_name", ""),
-    scope: "real" as const, anonymous: o.anonymize === true, modules: cols, groups, geral,
+    scope: "real" as const, anonymous: o.anonymize === true, modules: cols.map((m) => ({ ...m, subject: subj.get(m.sort) ?? "" })), groups, geral,
     rules: [
       "Somente alunos reais e ativos; dados de demonstração nunca entram.",
       "Em cada módulo, entram todos os alunos que já iniciaram (concluídos e em andamento).",
