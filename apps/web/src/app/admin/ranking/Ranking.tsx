@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ErrorBox, Spinner, useApi } from "@/components/ui";
 import FilterBar, { Scope, qs } from "../FilterBar";
+import { useNomePdf } from "@/lib/useNomePdf";
 
 type Cell = { sort: number; status: "completed" | "in_progress" | null; points: number | null };
 type Row = {
@@ -52,6 +53,7 @@ export default function Ranking() {
   const conta = (k: string) => rows.filter((r) => r.classification?.key === k).length;
   const semTema = rows.filter((r) => r.position === null).length;
 
+  useNomePdf("Financity - Ranking geral");
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-end justify-between gap-3">

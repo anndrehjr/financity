@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use } from "react";
 import { ErrorBox, Spinner, fmtDate, useApi } from "@/components/ui";
 import { useAsm } from "../../FilterBar";
+import { useNomePdf } from "@/lib/useNomePdf";
 
 type R = {
   assessment: { id: number; sort: number; title: string } | null;
@@ -18,6 +19,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [asm] = useAsm();
   const { data, error, loading, reload } = useApi<R>(`/api/admin/students/${id}/report${asm ? `?assessment=${asm}` : ""}`);
+  useNomePdf(data ? `Financity - Relatório individual - ${data.student.name}` : "");
   if (loading && !data) return <Spinner />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;

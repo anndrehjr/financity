@@ -5,6 +5,7 @@ import { ErrorBox, Spinner, fmt, useApi } from "@/components/ui";
 import { AXIS, BAR_RADIUS_H, BAR_RADIUS_V, SERIES, TOOLTIP } from "../../chartTheme";
 import "../../reports-theme.css";
 import RelatoriosAbas from "../Abas";
+import { useNomePdf } from "@/lib/useNomePdf";
 
 type Mod = { sort: number; title: string; max: number; subject: string };
 type Theme = { number: number; theme: string; n: number; index: number | null; excellent: number; inadequate: number };
@@ -107,6 +108,7 @@ export default function Page() {
   const q = `${cls ? `class=${cls}` : ""}${anon ? `${cls ? "&" : ""}anon=1` : ""}`;
   const { data, error, loading, reload } = useApi<R>(`/api/admin/modules-report${q ? `?${q}` : ""}`);
   const blocos = data ? (data.geral ? [data.geral, ...data.groups] : data.groups) : [];
+  useNomePdf(data ? `Financity - Relatório por módulos - ${data.groups.length === 1 ? data.groups[0].className : "Todas as turmas"}${data.anonymous ? " (sem nomes)" : ""}` : "");
   return (
     <div className="rt space-y-5">
       <RelatoriosAbas />

@@ -3,6 +3,7 @@ import { useApi } from "@/components/ui";
 import { OBJETIVOS, type TemaObj } from "@/features/objetivos/dados.gerado";
 import "../../reports-theme.css";
 import RelatoriosAbas from "../Abas";
+import { useNomePdf } from "@/lib/useNomePdf";
 
 const TIPO = { choice: "Escolher uma resposta", multi: "Marcar várias", order: "Colocar em ordem" } as const;
 const NIVEIS = ["Lembrar", "Compreender", "Aplicar", "Analisar", "Avaliar", "Criar"] as const;
@@ -58,6 +59,7 @@ export default function Page() {
   const nivel7 = contar(s7, (d) => d.nivel), nivel8 = contar(s8, (d) => d.nivel);
   const tipo7 = contar(s7, (d) => d.tipo), tipo8 = contar(s8, (d) => d.tipo);
   const hoje = new Date().toLocaleDateString("pt-BR");
+  useNomePdf("Financity - Relatório dos objetivos do sistema");
   return (
     <div className="rt space-y-5">
       <RelatoriosAbas />
