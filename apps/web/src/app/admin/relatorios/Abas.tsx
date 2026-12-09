@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 const ABAS = [
   { href: "/admin/relatorios", label: "Relatório da turma" },
+  { href: "/admin/relatorios/modulos", label: "Relatório por módulos" },
   { href: "/admin/relatorios/objetivos", label: "Relatório dos objetivos do sistema" },
 ];
 
