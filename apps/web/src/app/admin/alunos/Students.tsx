@@ -108,6 +108,10 @@ export default function Students() {
   async function act(r: Row, action: "deactivate" | "activate") {
     try { await apiFetch(`/api/admin/students/${r.id}`, { method: "PATCH", body: { action } }); reload(); } catch (e) { setMsg({ kind: "warn", text: (e as Error).message }); }
   }
+  async function unlock(r: Row) {
+    try { await apiFetch(`/api/admin/students/${r.id}`, { method: "PATCH", body: { action: "unlock" } }); setMsg({ kind: "ok", text: `Login de ${r.name} desbloqueado. Já pode tentar entrar de novo.` }); }
+    catch (e) { setMsg({ kind: "warn", text: (e as Error).message }); }
+  }
   function openDlg(kind: "pin" | "attempt" | "delete", row: Row) { setDlg({ kind, row }); setDlgVal(""); setDlgOk(false); setDlgErr(null); }
   async function runDlg() {
     if (!dlg) return;
@@ -196,6 +200,7 @@ export default function Students() {
                 <td className="td">{r.pending ? <b className="text-amber-800">Sem PIN</b> : r.active ? "Ativa" : <b className="text-rose-700">Desativada</b>}</td>
                 <td className="td"><div className="flex flex-wrap gap-1">
                   {!r.demo && <button className="btn btn-ghost btn-sm" onClick={() => openDlg("pin", r)}>Redefinir PIN</button>}
+                  {!r.demo && !r.pending && <button className="btn btn-ghost btn-sm" onClick={() => unlock(r)} title="Libera o login se o aluno foi bloqueado por errar o PIN várias vezes">Desbloquear</button>}
                   {r.status && <button className="btn btn-ghost btn-sm" onClick={() => openDlg("attempt", r)}>Nova tentativa</button>}
                   <button className="btn btn-ghost btn-sm text-red-700" onClick={() => openDlg("delete", r)}>Excluir</button>
                   <button className="btn btn-ghost btn-sm" onClick={() => act(r, r.active ? "deactivate" : "activate")}>{r.active ? "Desativar" : "Reativar"}</button>
