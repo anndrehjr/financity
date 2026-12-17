@@ -49,6 +49,15 @@ Sem senhas, PINs, chaves nem dados de alunos neste arquivo.
 - **Nina:** arte 3D (recorte da vista frontal da ficha 360°), animações só em CSS, tamanhos/posição/imagem em `config/personagem.ts`; a Nina não sobe nem desce com o tamanho da mensagem (balão cresce para cima no celular); só troca de lado quando cobriria o elemento destacado. 5 falas do 7º (aberturas de tema + "temas chegam em breve") cortadas pelo texto falado (`alinhar.py`/`cortar-alinhado.py`), porque o áudio saiu sem pausas.
 - **Aprendizados:** o gerador separa falas com ` <break time="1.5s" />` (linha em branco não vira pausa); `git archive` perde o `+x` dos scripts de backup (rodar `chmod +x` depois); PIN repetido é recusado na criação de alunos (proteção); ao editar arquivos CRLF com Python usar `newline=''`.
 
+## 2026-12-17 — melhorias de segurança no login (PR #57, publicado)
+- **Limite de tentativas** de login passa a ser contado de forma atômica, antes de conferir a senha: 5 por IP+usuário, 10 por usuário e 80 por IP, em janelas de 15 min.
+- **Aparelho conhecido:** quem já entrou num aparelho ganha um cookie assinado (180 dias) e tem limite próprio nele, então erros feitos por outra pessoa em outro aparelho não o deixam de fora. Trocar a senha/PIN invalida o cookie.
+- **Botão "Desbloquear"** em Admin → Alunos: zera o bloqueio de login do aluno (só alunos do próprio professor; fica no histórico administrativo).
+- **Troca de senha do professor** encerra as outras sessões abertas dele; a atual continua.
+- Testes: `apps/api/test/login-limites.test.ts` (8 novos).
+- **Deploy:** backup antes; API reconstruída (sem migração), site pela Vercel no merge; contagens de alunos, tentativas e respostas iguais às de antes; limite conferido no endereço real com usuário inexistente.
+- **Reverter só a API:** a imagem anterior ficou guardada no servidor (ache a de 17/12 com `docker images financity-api`); rode `docker tag <imagem-anterior> financity-api:1` e `docker compose -p financity --env-file ../.env.production -f deploy/docker-compose.yml up -d --no-build api`. O site anterior volta pelo painel da Vercel (promover o deploy anterior).
+
 ## Decisões e regras combinadas
 - Publicar **direto em produção** (merge na `main`) é permitido, porque o site ainda não está aberto ao público. **Exceção:** a estrutura por série só publica com o "pode publicar" e **depois do backup** (entrega de senhas do 8º ano na manhã seguinte).
 - Dados de menores: nunca no repositório, em log, commit ou terminal; senhas só no arquivo local de credenciais.

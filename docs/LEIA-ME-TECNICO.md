@@ -22,7 +22,7 @@ O ambiente de desenvolvimento não tinha PostgreSQL; todo acesso ao banco está 
 ## Segurança (o que existe)
 - PIN/senha com **bcrypt**; PINs únicos entre alunos (impressão HMAC com segredo do servidor).
 - Sessão por cookie `HttpOnly` + `SameSite=Lax` (+ `Secure` em produção), token guardado só como hash.
-- Limite de tentativas de login (5 falhas/15 min por IP+usuário; 40 por IP).
+- Limite de tentativas de login (15 min: 5 por IP+usuário, 10 por usuário, 80 por IP; aparelho conhecido tem limite próprio de 5). O professor desbloqueia um aluno em Admin → Alunos.
 - Verificação de papel no servidor em toda rota `/api/admin/*`; aluno só acessa os próprios dados.
 - Pontuação e gabarito **só no servidor**: a API do aluno nunca envia pontos nem justificativas; alternativas embaralhadas por tentativa.
 - Origem verificada em requisições que alteram dados (anti-CSRF), cabeçalhos de segurança, exportação CSV protegida contra injeção de fórmulas.

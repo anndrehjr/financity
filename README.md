@@ -283,7 +283,7 @@ Confira, nesta ordem:
 1. Se o **usuário** está idêntico ao da ficha (sem espaços sobrando).
 2. Se a senha tem **exatamente 6 números**.
 3. Se o aluno **não está desativado** (aparece na lista de Alunos).
-4. Depois de **várias tentativas erradas**, o sistema espera alguns minutos antes de deixar tentar de novo. Isso protege contra tentativas de invasão.
+4. Depois de **várias tentativas erradas**, o sistema espera alguns minutos antes de deixar tentar de novo. Isso protege contra tentativas de invasão. Se não quiser esperar, o professor clica em **Desbloquear** ao lado do aluno, em Alunos.
 
 </details>
 
