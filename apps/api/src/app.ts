@@ -9,7 +9,7 @@ import { getPool, getSetting, one, q, setSetting, tx } from "./lib/db.js";
 import { assessmentOf, assessmentResult, assessmentState, listAssessments, startAttempt, submitAnswer } from "./lib/game.js";
 import { eventDetail, flagFlood, getConfig, listEvents, lockedAttempts, overLimit, parseClientEvent, publicConfig, recentAudit, recordClientEvent, releaseByTeacher, reviewEvent, summary as integritySummary, updateConfig, configSchema, type IntegrityFilter } from "./lib/integrity.js";
 import { assessmentsForTeacher, classReport, dashboard, parseScope, questionDetail, questionIdFor, studentReport, studentsCsvRows, type Filter } from "./lib/analytics.js";
-import { countPendingPins, createStudents, deleteStudents, generatePinsBatch, listStudents, log, releaseNewAttempt, resetPin, setActive, type BatchMode, type NewStudent } from "./lib/students.js";
+import { countPendingPins, createStudents, deleteStudents, generatePinsBatch, listStudents, log, releaseNewAttempt, resetPin, setActive, unlockLogin, type BatchMode, type NewStudent } from "./lib/students.js";
 import { removeDemo, seedDemo } from "./lib/demo.js";
 import { csvResponse, toId } from "./lib/http.js";
 import { listPresence, presencePing, studentPresence } from "./lib/presence.js";
@@ -231,7 +231,12 @@ app.put("/api/admin/settings", async (c) => {
     const row = (await one<{ password_hash: string }>("SELECT password_hash FROM teachers WHERE id=$1", [t.id]))!;
     if (!b.currentPassword || !(await bcrypt.compare(b.currentPassword, row.password_hash))) throw new HttpError(400, "Senha atual incorreta.");
     if (!isStrongPassword(b.newPassword)) throw new HttpError(400, "A nova senha precisa ter 12+ caracteres, com maiúscula, minúscula, número e símbolo.");
-    await q("UPDATE teachers SET password_hash=$1 WHERE id=$2", [await bcrypt.hash(b.newPassword, 12), t.id]);
+    const hash = await bcrypt.hash(b.newPassword, 12);
+    // trocar a senha encerra as outras sessões do professor; só continua a de quem fez a troca
+    await tx(async (cl) => {
+      await q("UPDATE teachers SET password_hash=$1 WHERE id=$2", [hash, t.id], cl);
+      await q("DELETE FROM sessions WHERE role='teacher' AND user_id=$1 AND token_hash<>$2", [t.id, currentTokenHash(c)], cl);
+    });
   }
   if (typeof b.schoolName === "string") await setSetting("school_name", b.schoolName.slice(0, 120));
   if (typeof b.teacherName === "string") await setSetting("teacher_name", b.teacherName.slice(0, 120));
@@ -270,6 +275,7 @@ app.patch("/api/admin/students/:id", async (c) => {
   if (b.action === "reset_pin") return c.json({ pin: await resetPin(id, t.id, b.pin) });
   if (b.action === "deactivate") { await setActive(id, false, t.id); return c.json({ ok: true }); }
   if (b.action === "activate") { await setActive(id, true, t.id); return c.json({ ok: true }); }
+  if (b.action === "unlock") { await unlockLogin(id, t.id); return c.json({ ok: true }); }
   if (b.action === "delete") {
     if (!b.confirm) throw new HttpError(400, "Confirmação necessária.");
     return c.json(await deleteStudents([id], t.id));

@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { one, q, tx, type Q } from "./db.js";
-import { HttpError, hashPin, invalidateStudentSessions, isValidPin, pinFingerprint } from "./auth.js";
+import { HttpError, clearLoginLocks, hashPin, invalidateStudentSessions, isValidPin, pinFingerprint } from "./auth.js";
 import { W, assertTeacherClass, assertTeacherStudent, gradeFromName, ownedStudents } from "./scope.js";
 
 const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
@@ -180,6 +180,14 @@ export async function setActive(studentId: number, active: boolean, teacherId: n
   await q("UPDATE students SET active=$1 WHERE id=$2", [active ? 1 : 0, studentId]);
   if (!active) await invalidateStudentSessions(studentId);
   await log(teacherId, active ? "reativar_aluno" : "desativar_aluno", studentId, "");
+}
+
+/** Libera o login de um aluno bloqueado por excesso de tentativas. */
+export async function unlockLogin(studentId: number, teacherId: number) {
+  await assertTeacherStudent(teacherId, studentId);
+  const s = await one<{ username: string }>("SELECT username FROM students WHERE id=$1", [studentId]);
+  await clearLoginLocks(s!.username);
+  await log(teacherId, "desbloquear_login", studentId, "");
 }
 
 /** Primeira avaliação (menor ordem) da série do aluno — a atividade "padrão" nas telas do professor. */
